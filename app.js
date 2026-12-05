@@ -16,8 +16,24 @@ import { errorHandler } from "./middleware/errorMiddleware.js";
 
 const app = express();
 
+// Allowed frontend origins
+const allowedOrigins = [
+  "https://venus-gaming-arena.netlify.app",
+  "http://localhost:5173"
+];
+
+// CORS configuration
 app.use(cors({
-  origin: process.env.CLIENT_URL || "https://venus-gaming-arena.netlify.app/"
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error(`CORS blocked for origin: ${origin}`));
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
 app.use(express.json({ limit: "10kb" }));
@@ -33,7 +49,7 @@ app.get("/", (req, res) => {
 
 // Health check
 app.get("/api/health", (req, res) => {
-  res.json({
+  res.status(200).json({
     success: true,
     message: "VENUS GAMING ARENA API is running"
   });
